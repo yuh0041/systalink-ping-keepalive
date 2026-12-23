@@ -1,11 +1,12 @@
 const http = require('http');
 const port = process.env.PORT || 3000;
-const INTERVAL_MS = 120 * 1000;
+const INTERVAL_MS = 60 * 1000;
 const TARGETS = [
   { name: 'Wasmer', url: 'https://python-yuh1287914134.wasmer.app/' },
   { name: 'Finland', url: 'https://sputnt.4evr.sh/' },
   { name: 'Germany', url: 'https://yuhwsnode.mars.hosting2030.org/' },
   { name: 'Turkey', url: 'https://node-b904c6-13-143-223-132.sslip.io/health' },
+  
 ];
 if (process.env.SELF_URL) TARGETS.push({ name: 'Self', url: process.env.SELF_URL });
 
