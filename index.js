@@ -1,4 +1,41 @@
 const http = require('http');
 const port = process.env.PORT || 3000;
-http.createServer((req, res) => { res.writeHead(200, {'Content-Type':'text/plain'}); res.end('ok'); }).listen(port, () => console.log('ping keepalive listening on ' + port));
-if (process.env.SELF_URL) setInterval(() => { fetch(process.env.SELF_URL).catch(() => {}); }, 300000);
+const INTERVAL_MS = 120 * 1000;
+const TARGETS = [
+  { name: 'Wasmer', url: 'https://python-yuh1287914134.wasmer.app/' },
+  { name: 'Finland', url: 'https://sputnt.4evr.sh/' },
+  { name: 'Germany', url: 'https://yuhwsnode.mars.hosting2030.org/' },
+  { name: 'Turkey', url: 'https://node-b904c6-13-143-223-132.sslip.io/health' },
+];
+if (process.env.SELF_URL) TARGETS.push({ name: 'Self', url: process.env.SELF_URL });
+
+process.on('unhandledRejection', (err) => console.error('[error] unhandledRejection:', err && err.message ? err.message : err));
+process.on('uncaughtException', (err) => console.error('[error] uncaughtException:', err && err.message ? err.message : err));
+
+async function pingOne(target) {
+  const started = Date.now();
+  try {
+    const res = await fetch(target.url, { signal: AbortSignal.timeout(30000), redirect: 'follow' });
+    try { await res.arrayBuffer(); } catch (_) {}
+    console.log(`[ping] ${new Date().toISOString()} ${target.name} ${target.url} -> ${res.status} (${Date.now() - started}ms)`);
+  } catch (err) {
+    console.error(`[ping] ${new Date().toISOString()} ${target.name} ${target.url} -> ERROR ${err && err.message ? err.message : err} (${Date.now() - started}ms)`);
+  }
+}
+
+async function pingAll() {
+  try {
+    await Promise.allSettled(TARGETS.map(pingOne));
+  } catch (err) {
+    console.error('[ping] cycle error:', err && err.message ? err.message : err);
+  }
+}
+
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end('ok');
+}).listen(port, () => {
+  console.log(`ping keepalive listening on ${port}, interval ${INTERVAL_MS / 1000}s, targets: ${TARGETS.map((t) => t.name).join(', ')}`);
+  pingAll();
+  setInterval(pingAll, INTERVAL_MS);
+});
