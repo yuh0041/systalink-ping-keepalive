@@ -2,7 +2,7 @@ const http = require('http');
 const net = require('net');
 
 const port = process.env.PORT || 3000;
-const INTERVAL_MS = 60 * 1000;
+const ROLE = (process.env.ROLE || 'dakar').toLowerCase();const INTERVAL_MS = 60 * 1000;
 const TARGETS = [
   { name: 'Northflank', url: 'https://p01--xray-vless-ws--spgjj4tnjz2l.code.run/' },
   { name: 'Germany', url: 'https://yuhwsnode.mars.hosting2030.org/' },
@@ -67,7 +67,7 @@ http.createServer((req, res) => {
   res.end('ok\n');
 }).listen(port, () => {
   console.log(`[server] listening on ${port}; targets: ${TARGETS.map((t) => t.name).join(', ')} interval ${INTERVAL_MS / 1000}s`);
-  pingAll();
+  if (ROLE === 'dakar') { console.log('[ws-only] dakar HTTP keepalive disabled; WS long connection only'); } else { pingAll(); setInterval(pingAll, INTERVAL_MS); } if (false)
   setInterval(pingAll, INTERVAL_MS);
 });
 require('./ws');
