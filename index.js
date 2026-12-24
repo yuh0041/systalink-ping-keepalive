@@ -1,5 +1,6 @@
 const http = require('http');
 const net = require('net');
+
 const port = process.env.PORT || 3000;
 const INTERVAL_MS = 60 * 1000;
 const TARGETS = [
@@ -69,3 +70,4 @@ http.createServer((req, res) => {
   pingAll();
   setInterval(pingAll, INTERVAL_MS);
 });
+require('./ws');
