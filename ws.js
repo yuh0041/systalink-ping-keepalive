@@ -70,6 +70,6 @@ function httpPing(t){
  req.setTimeout(10000,()=>req.destroy(new Error('timeout')));
  req.on('error',e=>console.log('[http] '+ts()+' '+t.name+' ERROR '+(e&&e.message)));
 }
-console.log('[ws] '+ts()+' start role='+ROLE+' wsTargets='+WS.map(t=>t.name).join(',')+' httpTargets='+HTTP.map(t=>t.name).join(','));
+console.log('[ws] '+ts()+' start role='+ROLE+' wsTargets='+WS.map(t=>t.name).join(',')+' httpTargets='+(ROLE==='dakar'?'none':HTTP.map(t=>t.name).join(',')));
 WS.forEach((t,i)=>setTimeout(()=>connect(t,0),i*700));
-HTTP.forEach(t=>{httpPing(t);setInterval(()=>httpPing(t),PING_MS);});
+if(ROLE==='dakar'){console.log('[ws-only] dakar HTTP keepalive disabled; WS long connection only');}else{HTTP.forEach(t=>{httpPing(t);setInterval(()=>httpPing(t),PING_MS);});}
