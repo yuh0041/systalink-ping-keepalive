@@ -12,6 +12,7 @@ const TARGETS = [
   { name: 'Finland', url: 'https://sputnt.4evr.sh/' },
   { name: 'Turkey', url: 'https://node-b904c6-13-143-223-132.sslip.io/health' },
   { name: 'Unbroker', url: 'https://ws-1vvz73h.apps.unbroker.cloud/' },
+  { name: 'Lagos', url: 'https://lagos-node-kai.sites.naijabase.dev/' },
 ];
 if (process.env.SELF_URL) TARGETS.push({ name: 'Self', url: process.env.SELF_URL });
 process.on('unhandledRejection', (err) => console.error('[error] unhandledRejection:', err && err.message ? err.message : err));
