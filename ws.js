@@ -39,7 +39,7 @@ function connect(t,attempt){
   console.log('[ws] '+ts()+' '+t.name+' handshake HTTP '+res.statusCode);
   res.resume();res.on('end',()=>retry('http '+res.statusCode));
  });
- req.setTimeout(15000,()=>{req.destroy(new Error('handshake timeout'));});
+ req.setTimeout(60000,()=>{req.destroy(new Error('handshake timeout'));});
  req.on('upgrade',(res,socket)=>{
   settled=false;
   console.log('[ws] '+ts()+' '+t.name+' connected '+t.url);
@@ -67,9 +67,9 @@ function httpPing(t){
  const req=https.get(t.url,{headers:{'User-Agent':'ws-keepalive-'+ROLE}},res=>{
   res.resume();res.on('end',()=>console.log('[http] '+ts()+' '+t.name+' -> '+res.statusCode+' ('+(Date.now()-started)+'ms)'));
  });
- req.setTimeout(10000,()=>req.destroy(new Error('timeout')));
+ req.setTimeout(60000,()=>req.destroy(new Error('timeout')));
  req.on('error',e=>console.log('[http] '+ts()+' '+t.name+' ERROR '+(e&&e.message)));
 }
 console.log('[ws] '+ts()+' start role='+ROLE+' wsTargets='+WS.map(t=>t.name).join(',')+' httpTargets='+(ROLE==='dakar'?'none':HTTP.map(t=>t.name).join(',')));
-WS.forEach((t,i)=>setTimeout(()=>connect(t,0),i*700));
+const WASMER={name:'Wasmer-HTTP',url:'https://python-yuh1287914134.wasmer.app/'};httpPing(WASMER);setInterval(()=>httpPing(WASMER),60000);WS.forEach((t,i)=>setTimeout(()=>connect(t,0),i*700));
 if(ROLE==='dakar'){console.log('[ws-only] dakar HTTP keepalive disabled; WS long connection only');}else{HTTP.forEach(t=>{httpPing(t);setInterval(()=>httpPing(t),PING_MS);});}
